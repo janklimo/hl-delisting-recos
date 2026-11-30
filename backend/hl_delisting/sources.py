@@ -98,6 +98,10 @@ def fetch_exchange_candles(
 ) -> dict[str, Any]:
     """Daily OHLCV for USD-quoted markets; only markets mapping to `coins` when given."""
     api = getattr(ccxt, exch)({"enableRateLimit": True, "timeout": 20_000})
+    # ccxt paces HL candleSnapshot at ~5 req/s, but HL charges weight 20 against a 1200/min per-IP
+    # budget. One call per 2.8s ~= 430 weight/min per instance, so spot + futures together stay under.
+    min_gap = 2.8 if exch == "hyperliquid" else 0.0
+    last_call = 0.0
     api.load_markets()
     since = int((time.time() - (DAYS_TO_CONSIDER + 8) * 86400) * 1000)
     out: dict[str, Any] = {"candles": {}, "contract_size": {}}
@@ -108,13 +112,17 @@ def fetch_exchange_candles(
     for i, market in enumerate(markets):
         for attempt in range(3):
             try:
+                time.sleep(max(0.0, last_call + min_gap - time.monotonic()))
+                last_call = time.monotonic()
                 out["candles"][market] = api.fetch_ohlcv(market, "1d", since=since, limit=DAYS_TO_CONSIDER + 8)
                 out["contract_size"][market] = api.markets[market].get("contractSize")
                 break
             except Exception as e:  # noqa: BLE001 - exchange errors are many and varied
                 if attempt == 2:
                     log(f"{exch} {market}: giving up ({type(e).__name__}: {str(e)[:80]})", 3)
-                time.sleep(2 * (attempt + 1))
+                    break
+                rate_limited = isinstance(e, (ccxt.RateLimitExceeded, ccxt.DDoSProtection))
+                time.sleep((20 if rate_limited else 2) * (attempt + 1))
     log(f"{exch} {spot_fut}: {len(out['candles'])}/{len(markets)} markets", 2)
     del api  # drop the market list before the next exchange loads
     return out
