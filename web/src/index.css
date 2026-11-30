@@ -60,3 +60,6 @@
 html, body { background: var(--bg); color: var(--fg); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Tailwind v4 dropped the pointer cursor on buttons; every button here is clickable. */
+button:not(:disabled), [role="button"] { cursor: pointer; }
