@@ -22,22 +22,22 @@
 }
 
 :root {
-  /* Hyperliquid dark theme */
-  --bg: #0a1317;
-  --panel: #0f1a1f;
-  --panel-2: #1b2429;
-  --line: #273035;
-  --fg: #f6fefd;
-  --muted: #949e9c;
-  --faint: #5c6764;
-  --red: #ed7088;
-  --red-soft: rgba(237, 112, 136, 0.14);
-  --amber: #f0b45a;
-  --amber-soft: rgba(240, 180, 90, 0.14);
-  --green: #1fa67d;
-  --green-soft: rgba(31, 166, 125, 0.16);
-  --accent: #97fce4;      /* teal text / links */
-  --accent-fill: #50d2c1; /* teal bars, active states */
+  /* Hyperliquid dark theme (sampled from app.hyperliquid.xyz) */
+  --bg: #1b2327;          /* gutter between panels */
+  --panel: #0f171b;
+  --panel-2: #282f33;
+  --line: #252d31;
+  --fg: #f7fefd;
+  --muted: #969e9c;
+  --faint: #5f686b;
+  --red: #dd7789;
+  --red-soft: #2e252c;
+  --amber: #e0a85a;
+  --amber-soft: rgba(224, 168, 90, 0.14);
+  --green: #51a782;
+  --green-soft: #192d2a;
+  --accent: #76cfc1;      /* teal text / links */
+  --accent-fill: #76cfc1; /* teal bars, active states */
   --on-accent: #04060b;
   color-scheme: dark;
 }
