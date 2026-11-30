@@ -6,10 +6,11 @@ import { StripChart } from './components/StripChart'
 import { CoinTable } from './components/CoinTable'
 import { CoinDrawer } from './components/CoinDrawer'
 import { fetchPayload } from './data'
+import { Methodology } from './components/Methodology'
 
-function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+function Section({ title, sub, id, children }: { title: string; sub?: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10">
+    <section id={id} className="mt-10 scroll-mt-6">
       <div className="mb-3 flex items-baseline gap-3">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {sub && <span className="text-xs text-muted">{sub}</span>}
@@ -69,7 +70,10 @@ export default function App() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Delisting watch</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Every listed perp scored 0–100 on market cap, external spot and perp volume, price stability, and HL activity and
-            liquidity. 3x perps below their line are delisting candidates; higher-leverage perps below theirs should be de-levered.
+            liquidity. 3x perps below their line are delisting candidates; higher-leverage perps below theirs should be de-levered.{' '}
+            <a href="#methodology" className="text-accent hover:underline">
+              How it's scored ↓
+            </a>
           </p>
         </div>
         <div className="flex flex-col items-end gap-1 text-xs text-muted">
@@ -143,9 +147,9 @@ export default function App() {
         <CoinTable rows={rows} meta={meta} onOpen={setOpen} />
       </Section>
 
-      <footer className="mt-10 text-xs text-faint">
-        Scoring methodology from stalequant/delisting_reco. Already delisted on HL: {meta.delisted_on_hl.length} perps.
-      </footer>
+      <Section id="methodology" title="How the score works">
+        <Methodology meta={meta} />
+      </Section>
 
       {openRow && <CoinDrawer row={openRow} meta={meta} dates={dates} onClose={() => setOpen(null)} />}
     </div>

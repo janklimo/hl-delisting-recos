@@ -28,8 +28,8 @@ changes (Δ) and newly flagged perps.
 | Category | Pts | Metrics |
 |---|---|---|
 | Market cap | 15 | CoinMarketCap (if `CMC_API_KEY` env or keyring `cmc/cmc`), else CoinGecko |
-| Spot volume | 20 | 30d mean daily USD volume across 14 CEX/DEX venues via ccxt: sum and top-3 geomean |
-| Futures volume | 20 | same, perps |
+| Spot volume | 20 | 30d mean daily USD volume across 10 spot venues via ccxt: sum and top-3 geomean |
+| Futures volume | 20 | same, across 11 perp venues |
 | Price behaviour | 10 | dispersion of recent daily returns / intraday ranges (lower = better) |
 | HL activity | 15 | HL 30d volume, HL OI |
 | HL liquidity | 20 | HLP share of volume / OI (lower = better), book slippage at $3k / $30k |
