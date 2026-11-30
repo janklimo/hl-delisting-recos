@@ -1,5 +1,5 @@
 app = "hl-delisting-recos"
-primary_region = "nrt"
+primary_region = "fra"
 
 [build]
 

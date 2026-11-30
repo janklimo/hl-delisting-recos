@@ -52,7 +52,7 @@ Raise leverage at ≥ 75 / 85 (3x / 5x). The thresholds are in `backend/hl_delis
 
 ## Deploy (Fly.io)
 
-One machine in `nrt` with a 1 GB volume at `/data`. The machine runs:
+One machine in `fra` with a 1 GB volume at `/data`. The machine runs:
 - **Caddy**, which serves the built app plus `/data/public` (snapshots) from the volume
 - **`hl_delisting.scheduler`**, which takes a snapshot on boot if today's is missing, then daily at `RUN_AT_UTC` (00:30)
 
@@ -60,7 +60,7 @@ Raw downloads go in `/data/cache` and are pruned after 2 days. Snapshots in `/da
 
 ```
 fly apps create hl-delisting-recos
-fly volumes create hl_delisting_data --region nrt --size 1
+fly volumes create hl_delisting_data --region fra --size 1
 fly deploy
 fly logs                      # watch the first snapshot (~6 min)
 fly ssh console -C "python -m hl_delisting --refresh"   # manual re-run
