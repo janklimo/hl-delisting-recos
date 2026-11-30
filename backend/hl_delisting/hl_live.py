@@ -1,11 +1,10 @@
-"""Replacement for the Thunderhead feed (frozen at 2026-04-03), built from the public HL info API.
+"""HL activity + liquidity metrics from the public HL info API.
 
-Produces the same columns the scoring uses:
-  Volume on HL $m     30d mean daily notional, from 1d candles            (same as Thunderhead)
-  OI on HL $m         current OI notional                                   (Thunderhead: 30d avg)
-  HL Slip. $3k/$30k   current L2 book, mean of buy+sell slippage vs mid, bps (Thunderhead: 30d median)
-  HLP OI Share %      |HLP position| / OI, summed over HLP's child vaults    (snapshot)
-  HLP Vol Share %     HLP fill notional / HL volume over the last few hours  (Thunderhead: 30d)
+  Volume on HL $m     30d mean daily notional, from 1d candles
+  OI on HL $m         current OI notional (snapshot)
+  HL Slip. $3k/$30k   current L2 book, mean of buy+sell slippage vs mid, bps (snapshot)
+  HLP OI Share %      |HLP position| / OI, summed over HLP's child vaults (snapshot)
+  HLP Vol Share %     HLP fill notional / HL volume over the last few hours
 """
 
 from __future__ import annotations

@@ -39,8 +39,8 @@ Raise leverage at ≥ 75 / 85 (3x / 5x). The thresholds are in `backend/hl_delis
 
 ## Differences from upstream
 
-- **HL activity/liquidity come from the HL API directly.** Upstream used Thunderhead's
-  CloudFront feed, which stopped updating on 2026-04-03. All perps listed since then would score 0
+- **HL activity/liquidity come from the HL API directly.** Upstream used a third-party stats
+  feed that stopped updating on 2026-04-03. All perps listed since then would score 0
   on 35% of the scale. Live substitutes: 30d volume from HL daily candles (same definition); OI and
   slippage are *current snapshots* (upstream: 30d avg / median); HLP volume share uses the last 4h of
   HLP fills (the HL API only serves the newest 10k fills per address).

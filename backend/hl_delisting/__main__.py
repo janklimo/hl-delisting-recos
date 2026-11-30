@@ -46,7 +46,7 @@ def main() -> int:
     src.log("Reference exchanges (ccxt)")
     ref = src.process_reference(src.download_reference(cache, None if args.full else hl_coins))
 
-    src.log("HL activity + liquidity (live HL API; Thunderhead is frozen at 2026-04-03)")
+    src.log("HL activity + liquidity (HL info API)")
     live_raw = cache.get("hl_live", lambda: fetch_hl_live(list(hl["HL Name"]), log=src.log))
     th = process_hl_live(live_raw, hl)
     hl_live_at = dt.datetime.fromtimestamp(live_raw["fetched_at"] / 1000, dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
