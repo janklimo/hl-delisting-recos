@@ -42,7 +42,7 @@ export default function App() {
         setDates(i.dates)
         setDate(i.dates[0] ?? null)
       })
-      .catch(() => setErr('No data yet. Run `make data` to generate web/public/data.'))
+      .catch(() => setErr('No snapshot yet. Locally: run `make data`. On Fly the first snapshot takes ~6 min after deploy.'))
   }, [])
 
   useEffect(() => {

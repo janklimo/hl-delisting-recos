@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -20,18 +21,22 @@ from .hl_live import fetch_hl_live, process_hl_live
 from .scoring import add_recommendations, build_scores
 
 ROOT = Path(__file__).resolve().parent.parent  # backend/
-DEFAULT_OUT = ROOT.parent / "web" / "public" / "data"
+DEFAULT_OUT = Path(os.environ.get("HL_OUT_DIR", ROOT.parent / "web" / "public" / "data"))
+DEFAULT_CACHE = Path(os.environ.get("HL_CACHE_DIR", ROOT / "cache"))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Hyperliquid perp delisting recommendations")
     ap.add_argument("--refresh", action="store_true", help="ignore today's cache and re-download everything")
     ap.add_argument("--full", action="store_true", help="also score coins not listed on HL (listing candidates; slow)")
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output dir (default: web/public/data)")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output dir (env HL_OUT_DIR; default web/public/data)")
+    ap.add_argument("--cache", type=Path, default=DEFAULT_CACHE, help="cache dir (env HL_CACHE_DIR; default backend/cache)")
+    ap.add_argument("--keep-cache-days", type=int, default=2, help="delete cache days older than this")
     args = ap.parse_args()
 
     t0 = time.time()
-    cache = src.Cache(ROOT / "cache", refresh=args.refresh)
+    cache = src.Cache(args.cache, refresh=args.refresh)
+    _prune_cache(args.cache, args.keep_cache_days)
 
     src.log("Hyperliquid meta")
     hl = src.process_hl_meta(cache.get("hl_meta", src.fetch_hl_meta))
@@ -90,10 +95,10 @@ def main() -> int:
         "rows": records,
     }
     body = json.dumps(payload, separators=(",", ":"))
-    (data_dir / f"{today}.json").write_text(body)
-    (args.out / "latest.json").write_text(body)
+    _atomic_write(data_dir / f"{today}.json", body)
+    _atomic_write(args.out / "latest.json", body)
     dates = sorted((p.stem for p in data_dir.glob("*.json")), reverse=True)
-    (args.out / "index.json").write_text(json.dumps({"dates": dates}))
+    _atomic_write(args.out / "index.json", json.dumps({"dates": dates}))
 
     counts = df["Recommendation"].value_counts().to_dict()
     src.log(f"\nDone in {time.time() - t0:.0f}s: {counts}")
@@ -101,6 +106,22 @@ def main() -> int:
         src.log(f"DELIST  {r.name:<12} score {r.Score:>3.0f}  (band {r['Lower Band']:.0f})", 1)
     src.log(f"\nWrote {args.out / 'latest.json'}")
     return 0
+
+
+def _atomic_write(path: Path, text: str) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def _prune_cache(root: Path, keep_days: int) -> None:
+    """Raw downloads are ~130MB/day; keep only the last few days (snapshots are kept forever)."""
+    import shutil
+
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=keep_days)).strftime("%Y-%m-%d")
+    for d in root.glob("20??-??-??"):
+        if d.is_dir() and d.name < cutoff:
+            shutil.rmtree(d, ignore_errors=True)
 
 
 def _clean(v):
