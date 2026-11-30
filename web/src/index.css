@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-accent: var(--accent);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg: #0b0d10;
+  --panel: #12151a;
+  --panel-2: #181c22;
+  --line: #232830;
+  --fg: #e6e8eb;
+  --muted: #8b93a1;
+  --faint: #4a515c;
+  --red: #f2555a;
+  --red-soft: rgba(242, 85, 90, 0.14);
+  --amber: #f0a43a;
+  --amber-soft: rgba(240, 164, 58, 0.14);
+  --green: #3fcf8e;
+  --green-soft: rgba(63, 207, 142, 0.12);
+  --accent: #7aa2f7;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --panel-2: #f0f2f5;
+    --line: #e1e4ea;
+    --fg: #14171c;
+    --muted: #5d6573;
+    --faint: #b4bac4;
+    --red: #d63a40;
+    --red-soft: rgba(214, 58, 64, 0.1);
+    --amber: #c27a10;
+    --amber-soft: rgba(194, 122, 16, 0.12);
+    --green: #12925a;
+    --green-soft: rgba(18, 146, 90, 0.1);
+    --accent: #3b63d6;
+    color-scheme: light;
+  }
+}
+
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

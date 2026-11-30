@@ -1,0 +1,5 @@
+ccxt>=4.5
+numpy>=2.2
+pandas>=2.2
+requests>=2.32
+keyring>=25
