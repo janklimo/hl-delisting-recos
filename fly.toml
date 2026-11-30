@@ -25,6 +25,8 @@ primary_region = "fra"
     method = "GET"
     path = "/"
 
+swap_size_mb = 512
+
 [[vm]]
   size = "shared-cpu-1x"
   memory = "1gb"

@@ -116,6 +116,7 @@ def fetch_exchange_candles(
                     log(f"{exch} {market}: giving up ({type(e).__name__}: {str(e)[:80]})", 3)
                 time.sleep(2 * (attempt + 1))
     log(f"{exch} {spot_fut}: {len(out['candles'])}/{len(markets)} markets", 2)
+    del api  # drop the market list before the next exchange loads
     return out
 
 
@@ -123,7 +124,9 @@ def download_reference(cache: Cache, coins: set[Coin] | None) -> dict[tuple[str,
     jobs = [(e, sf) for e, sfs in REFERENCE_EXCH.items() for sf in sfs]
     suffix = "hl" if coins is not None else "all"
     results: dict[tuple[str, str], Any] = {}
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+    # Each ccxt instance holds its full market list in memory; cap concurrency for small VMs.
+    workers = int(os.environ.get("CCXT_WORKERS", "5"))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         futs = {
             pool.submit(
                 cache.get,
