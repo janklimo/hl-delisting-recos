@@ -131,6 +131,11 @@ export function Methodology({ meta }: { meta: Meta }) {
             <li>HLP's share of volume uses the last 4 hours of HLP fills, the most the HL API serves.</li>
             <li>"Stability" uses only the last two daily returns, as in the original method.</li>
             <li>Market caps are matched by ticker, so tokens that share a ticker can get the wrong value.</li>
+            <li>
+              Exempt: pre-market perps (HL runs them in strict-isolated mode; they have no market cap or external markets
+              yet) and perps listed less than {meta.new_listing_grace_days ?? 90} days ago are never flagged to delist or
+              de-lever. They're shown separately with an HL-only score.
+            </li>
           </ul>
         </div>
       </div>

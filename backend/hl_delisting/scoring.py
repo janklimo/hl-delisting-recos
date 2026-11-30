@@ -4,7 +4,14 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .config import HL_STRICT, HL_STRICT_BOOST, SCORE_CUTOFFS, SCORE_LB, SCORE_UB
+from .config import (
+    HL_STRICT,
+    HL_STRICT_BOOST,
+    NEW_LISTING_GRACE_DAYS,
+    SCORE_CUTOFFS,
+    SCORE_LB,
+    SCORE_UB,
+)
 
 
 def _thresholds(spec) -> list[tuple[float, int]]:
@@ -65,9 +72,27 @@ def recommend(row: pd.Series) -> str:
     return ""
 
 
+def exemption(row: pd.Series) -> str:
+    """Perps the score can't fairly judge yet. They keep their would-be rule in 'Rule Result'."""
+    if bool(row.get("Pre-market")):
+        return "Pre-market"
+    days = row.get("Days on HL")
+    if days is not None and pd.notna(days) and days < NEW_LISTING_GRACE_DAYS:
+        return "New listing"
+    return ""
+
+
 def add_recommendations(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-    df["Recommendation"] = df.apply(recommend, axis=1)
+    df["Rule Result"] = df.apply(recommend, axis=1)
+    df["Exemption"] = df.apply(exemption, axis=1)
+    # Exemptions only suppress negative actions; a pre-market perp can't be "Delist" or "Dec. Lev.".
+    negative = df["Rule Result"].isin(["Delist", "Dec. Lev."])
+    df["Recommendation"] = df["Rule Result"].where(~(negative & (df["Exemption"] != "")), df["Exemption"])
+    df.loc[df["Exemption"] == "Pre-market", "Recommendation"] = "Pre-market"
+    hl_cats = ["HL Activity Score", "HL Liquidity Score"]
+    hl_max = sum(spec["steps"] for c in hl_cats for spec in SCORE_CUTOFFS[c].values())
+    df["HL-only Score"] = (df[hl_cats].sum(axis=1) / hl_max * 100).round()
     df["Tier"] = df["Max Lev. on HL"].map(tier)
     df["Lower Band"] = df["Tier"].map(SCORE_LB)
     df["Upper Band"] = df["Tier"].map(SCORE_UB)

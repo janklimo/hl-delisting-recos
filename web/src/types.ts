@@ -1,4 +1,4 @@
-export type Rec = '' | 'Delist' | 'Dec. Lev.' | 'Inc. Lev.' | 'List'
+export type Rec = '' | 'Delist' | 'Dec. Lev.' | 'Inc. Lev.' | 'List' | 'Pre-market' | 'New listing'
 
 export type CutoffSpec = {
   kind: 'exp' | 'linear' | 'reverse_linear'
@@ -18,6 +18,10 @@ export type Row = {
   'Upper Band': number
   Margin: number
   Strict: boolean
+  'Rule Result'?: Rec
+  Exemption?: '' | 'Pre-market' | 'New listing'
+  'Days on HL'?: number | null
+  'HL-only Score'?: number | null
   'Prev Score'?: number | null
   'Prev Recommendation'?: Rec | null
   [key: string]: string | number | boolean | null | undefined
@@ -32,6 +36,7 @@ export type Meta = {
   prev_date: string | null
   categories: Record<string, { max: number; metrics: Record<string, CutoffSpec> }>
   strict_boost: number
+  new_listing_grace_days?: number
   bands: { lb: Record<string, number>; ub: Record<string, number> }
   delisted_on_hl: string[]
 }

@@ -113,6 +113,13 @@ HL_STRICT: set[Coin] = {
 HL_STRICT_BOOST: float = 5
 DAYS_TO_CONSIDER: int = 30
 
+# Pre-market perps ("hyperps") have no external spot/perp market or market cap yet, so 55 of the
+# 100 points are unavailable by construction. HL lists them in strictIsolated margin mode, which we
+# auto-detect; add tickers here to exempt one explicitly.
+PRE_MARKET_OVERRIDES: set[Coin] = set()
+# Perps listed on HL more recently than this get "New listing" instead of Delist / Dec. Lev.
+NEW_LISTING_GRACE_DAYS: int = 90
+
 # Recommendation bands keyed by HL max-leverage tier.
 # Score < LB -> "Delist" (3x) / "Dec. Lev." (>3x); score >= UB -> "Inc. Lev." / "List".
 SCORE_UB: dict[int, float] = {0: 62, 3: 75, 5: 85, 10: 101}

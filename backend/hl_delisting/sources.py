@@ -18,6 +18,7 @@ import requests
 from .config import (
     DAYS_TO_CONSIDER,
     EXCH_TOKEN_ALIASES,
+    PRE_MARKET_OVERRIDES,
     REFERENCE_EXCH,
     TOKEN_ALIASES,
     Coin,
@@ -79,7 +80,12 @@ def process_hl_meta(raw: list[Any]) -> pd.DataFrame:
     df["HL 24h Vol $m"] = pd.to_numeric(df["dayNtlVlm"], errors="coerce") / 1e6
     df["HL OI $m (now)"] = pd.to_numeric(df["openInterest"], errors="coerce") * df["Mark Px"] / 1e6
     df["Funding 1h %"] = pd.to_numeric(df["funding"], errors="coerce") * 100
-    return df[["Max Lev. on HL", "HL Name", "Mark Px", "HL 24h Vol $m", "HL OI $m (now)", "Funding 1h %"]]
+    # HL runs pre-market perps (hyperps) in strictIsolated mode; among listed perps nothing else uses it.
+    mode = df["marginMode"] if "marginMode" in df else pd.Series(None, index=df.index)
+    df["Pre-market"] = (mode == "strictIsolated") | df.index.isin(PRE_MARKET_OVERRIDES)
+    df["Oracle vs Mark %"] = (pd.to_numeric(df["oraclePx"], errors="coerce") / df["Mark Px"] - 1) * 100
+    return df[["Max Lev. on HL", "HL Name", "Mark Px", "HL 24h Vol $m", "HL OI $m (now)", "Funding 1h %",
+               "Pre-market", "Oracle vs Mark %"]]
 
 
 # ---------------------------------------------------------- Reference exchanges

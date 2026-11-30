@@ -43,6 +43,8 @@ export const recTone: Record<Rec, { label: string; fg: string; bg: string }> = {
   'Dec. Lev.': { label: 'Reduce lev.', fg: 'text-amber', bg: 'bg-amber-soft' },
   'Inc. Lev.': { label: 'Raise lev.', fg: 'text-green', bg: 'bg-green-soft' },
   List: { label: 'List', fg: 'text-green', bg: 'bg-green-soft' },
+  'Pre-market': { label: 'Pre-market', fg: 'text-accent', bg: 'bg-accent-fill/15' },
+  'New listing': { label: 'New listing', fg: 'text-accent', bg: 'bg-accent-fill/15' },
   '': { label: 'Hold', fg: 'text-muted', bg: 'bg-panel-2' },
 }
 
@@ -51,6 +53,8 @@ export const recColor: Record<Rec, string> = {
   'Dec. Lev.': 'var(--amber)',
   'Inc. Lev.': 'var(--green)',
   List: 'var(--green)',
+  'Pre-market': 'var(--accent-fill)',
+  'New listing': 'var(--accent-fill)',
   '': 'var(--muted)',
 }
 

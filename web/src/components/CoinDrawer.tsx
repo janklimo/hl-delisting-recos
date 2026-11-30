@@ -69,8 +69,11 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
               <span className="num rounded bg-panel-2 px-1.5 text-xs text-muted">{row['Max Lev. on HL']}x</span>
               {row.Strict && <span className="rounded bg-panel-2 px-1.5 text-[10px] text-muted">strict +{meta.strict_boost}</span>}
             </div>
-            <div className="mt-1.5">
+            <div className="mt-1.5 flex items-center gap-2">
               <RecBadge rec={row.Recommendation} />
+              {row.Exemption && row['Rule Result'] && row['Rule Result'] !== row.Recommendation && (
+                <span className="text-xs text-muted">rule says {row['Rule Result']}</span>
+              )}
             </div>
           </div>
           <div className="text-right">

@@ -20,6 +20,7 @@ from .config import DAYS_TO_CONSIDER
 
 HL_INFO = "https://api.hyperliquid.xyz/info"
 HLP_VAULT = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303"
+AGE_LOOKBACK_DAYS = 120  # candles fetched this far back, to detect recent listings
 HLP_FILL_WINDOW_H = 4  # HL only serves the 10k most recent fills per address (~2k/h for HLP)
 SLIP_SIZES = (3_000, 30_000)
 NO_FILL_BPS = 10_000.0  # book too thin to fill the size at all
@@ -84,14 +85,14 @@ def _slippage_bps(book: dict, notional: float) -> float:
 def fetch_hl_live(names: list[str], log=print) -> dict[str, Any]:
     now = int(time.time() * 1000)
     day = 86_400_000
-    out: dict[str, Any] = {"fetched_at": now, "coins": {}, "hlp": {}}
+    out: dict[str, Any] = {"fetched_at": now, "candle_start": now - AGE_LOOKBACK_DAYS * day, "coins": {}, "hlp": {}}
 
     log(f"candles + L2 books for {len(names)} perps (rate-limited, ~4 min)", 2)
     for i, name in enumerate(names):
         candles = _info(
             {"type": "candleSnapshot", "req": {"coin": name, "interval": "1d",
-                                               "startTime": now - (DAYS_TO_CONSIDER + 3) * day, "endTime": now}},
-            weight=21,
+                                               "startTime": now - AGE_LOOKBACK_DAYS * day, "endTime": now}},
+            weight=22,
         )
         book = _info({"type": "l2Book", "coin": name}, weight=2)
         out["coins"][name] = {
@@ -140,6 +141,10 @@ def process_hl_live(raw: dict[str, Any], hl: "pd.DataFrame") -> "pd.DataFrame":
         d = raw["coins"].get(r["HL Name"])
         if d is None:
             continue
+        # Days since the first HL candle; None if it predates the fetched window (an old listing).
+        start = raw.get("candle_start", raw["fetched_at"] - (DAYS_TO_CONSIDER + 3) * 86_400_000)
+        first = d["candles"][0][0] if d["candles"] else None
+        age = (raw["fetched_at"] - first) / 86_400_000 if first and first > start + 86_400_000 else None
         candles = [c for c in d["candles"] if c[0] >= cutoff][:-1][-DAYS_TO_CONSIDER:]  # drop today's partial
         vol = np.mean([c[1] * c[2] for c in candles]) / 1e6 if candles else np.nan
         day_vol = (r["HL 24h Vol $m"] or 0) * 1e6
@@ -153,5 +158,6 @@ def process_hl_live(raw: dict[str, Any], hl: "pd.DataFrame") -> "pd.DataFrame":
             "HL Slip. $30k": d["slip"][1],
             "HLP Vol Share %": max(min(hlp_rate * 24 / day_vol * 100, 100), 0.0001) if day_vol > 0 else np.nan,
             "HLP OI Share %": max(min(hlp_pos / oi * 100, 100), 0.0001) if oi > 0 else np.nan,
+            "Days on HL": round(age) if age is not None else np.nan,
         }
     return pd.DataFrame(rows).T.astype(float)

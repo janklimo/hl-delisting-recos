@@ -8,6 +8,7 @@ import { CoinDrawer } from './components/CoinDrawer'
 import { fetchPayload } from './data'
 import { Methodology } from './components/Methodology'
 import { ThemeToggle } from './components/ThemeToggle'
+import { ExemptCard } from './components/ExemptCard'
 
 function Section({ title, sub, id, children }: { title: string; sub?: string; id?: string; children: React.ReactNode }) {
   return (
@@ -57,6 +58,7 @@ export default function App() {
   const delever = rows.filter((r) => r.Recommendation === 'Dec. Lev.').sort((a, b) => a.Margin - b.Margin)
   const bubble = rows.filter((r) => isBubble(r) && r['Max Lev. on HL'] === 3).sort((a, b) => a.Margin - b.Margin)
   const raise = rows.filter((r) => r.Recommendation === 'Inc. Lev.')
+  const exempt = rows.filter((r) => r.Exemption).sort((a, b) => a.Score - b.Score)
   const openRow = rows.find((r) => r.Symbol === open)
 
   if (err) return <div className="p-10 text-muted">{err}</div>
@@ -119,6 +121,16 @@ export default function App() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {delever.map((r) => (
               <CandidateCard key={r.Symbol} row={r} meta={meta} onOpen={setOpen} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {exempt.length > 0 && (
+        <Section title="Exempt" sub="pre-market and recently listed perps aren't held to the delist line">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {exempt.map((r) => (
+              <ExemptCard key={r.Symbol} row={r} meta={meta} onOpen={setOpen} />
             ))}
           </div>
         </Section>

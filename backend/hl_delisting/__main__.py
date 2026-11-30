@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from . import sources as src
-from .config import CATEGORY_MAX, HL_STRICT_BOOST, SCORE_CUTOFFS, SCORE_LB, SCORE_UB, STABLE_COINS
+from .config import CATEGORY_MAX, HL_STRICT_BOOST, NEW_LISTING_GRACE_DAYS, SCORE_CUTOFFS, SCORE_LB, SCORE_UB, STABLE_COINS
 from .hl_live import fetch_hl_live, process_hl_live
 from .scoring import add_recommendations, build_scores
 
@@ -89,6 +89,7 @@ def main() -> int:
             "prev_date": prev["meta"]["date"] if prev else None,
             "categories": {c: {"max": CATEGORY_MAX[c], "metrics": m} for c, m in SCORE_CUTOFFS.items()},
             "strict_boost": HL_STRICT_BOOST,
+            "new_listing_grace_days": NEW_LISTING_GRACE_DAYS,
             "bands": {"lb": SCORE_LB, "ub": SCORE_UB},
             "delisted_on_hl": _delisted_names(cache),
         },

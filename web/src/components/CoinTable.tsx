@@ -13,6 +13,7 @@ const FILTERS = [
   ['Dec. Lev.', 'Reduce lev.'],
   ['bubble', 'On the bubble'],
   ['Inc. Lev.', 'Raise lev.'],
+  ['exempt', 'Exempt'],
 ] as const
 
 export function CoinTable({ rows, meta, onOpen }: { rows: Row[]; meta: Meta; onOpen: (s: string) => void }) {
@@ -51,7 +52,7 @@ export function CoinTable({ rows, meta, onOpen }: { rows: Row[]; meta: Meta; onO
       .filter((r) => !needle || r.Symbol.toUpperCase().includes(needle) || String(r['HL Name']).toUpperCase().includes(needle))
       .filter((r) => lev === 'all' || r['Max Lev. on HL'] === lev)
       .filter((r) =>
-        filter === 'all' ? true : filter === 'flagged' ? r.Recommendation === 'Delist' || r.Recommendation === 'Dec. Lev.' : filter === 'bubble' ? isBubble(r) : r.Recommendation === filter,
+        filter === 'all' ? true : filter === 'flagged' ? r.Recommendation === 'Delist' || r.Recommendation === 'Dec. Lev.' : filter === 'bubble' ? isBubble(r) : filter === 'exempt' ? !!r.Exemption : r.Recommendation === filter,
       )
       .sort((a, b) => {
         const va = col.get(a)
