@@ -72,7 +72,7 @@ export function Methodology({ meta }: { meta: Meta }) {
   ]
 
   return (
-    <div className="rounded-xl border border-line bg-panel p-5">
+    <div className="rounded-lg border border-line bg-panel p-5">
       <p className="max-w-3xl text-sm text-muted">
         Each listed perp gets a score from 0 to {total}. Each metric earns points against fixed thresholds: log-spaced for
         volumes and market cap, linear for the rest. A metric's points add to its category, and the six categories add up to

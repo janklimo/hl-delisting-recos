@@ -16,7 +16,7 @@ export function CandidateCard({ row, meta, onOpen }: { row: Row; meta: Meta; onO
   return (
     <button
       onClick={() => onOpen(row.Symbol)}
-      className="group flex flex-col gap-3 rounded-xl border border-line bg-panel p-4 text-left transition hover:border-faint"
+      className="group flex flex-col gap-3 rounded-lg border border-line bg-panel p-4 text-left transition hover:border-faint"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

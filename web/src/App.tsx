@@ -23,7 +23,7 @@ function Section({ title, sub, id, children }: { title: string; sub?: string; id
 
 function Kpi({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-panel px-4 py-3">
+    <div className="rounded-lg border border-line bg-panel px-4 py-3">
       <div className="text-xs text-muted">{label}</div>
       <div className={`num mt-1 text-2xl font-medium ${tone ?? ''}`}>{value}</div>
     </div>
@@ -142,7 +142,7 @@ export default function App() {
       )}
 
       <Section title="All perps by leverage tier" sub="dot = perp · red zone = below line · click for detail">
-        <div className="rounded-xl border border-line bg-panel p-3">
+        <div className="rounded-lg border border-line bg-panel p-3">
           <StripChart rows={rows} meta={meta} selected={open} onOpen={setOpen} />
         </div>
       </Section>

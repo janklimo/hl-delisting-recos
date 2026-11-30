@@ -62,7 +62,7 @@ export function CoinTable({ rows, meta, onOpen }: { rows: Row[]; meta: Meta; onO
   }, [rows, q, filter, lev, sort])
 
   return (
-    <div className="rounded-xl border border-line bg-panel">
+    <div className="rounded-lg border border-line bg-panel">
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-3">
         <input
           value={q}

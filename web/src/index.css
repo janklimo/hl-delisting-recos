@@ -23,9 +23,10 @@
 
 :root {
   /* Hyperliquid dark theme (sampled from app.hyperliquid.xyz) */
-  --bg: #1b2327;          /* gutter between panels */
-  --panel: #0f171b;
-  --panel-2: #282f33;
+  /* Content-page layout (e.g. /staking): lighter bordered cards on a darker page. */
+  --bg: #0f171b;
+  --panel: #151d21;
+  --panel-2: #1b2327;
   --line: #252d31;
   --fg: #f7fefd;
   --muted: #969e9c;
