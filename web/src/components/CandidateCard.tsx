@@ -24,7 +24,7 @@ export function CandidateCard({ row, meta, onOpen }: { row: Row; meta: Meta; onO
             <span className="text-lg font-semibold tracking-tight">{row['HL Name'] ?? row.Symbol}</span>
             <span className="num rounded bg-panel-2 px-1.5 text-[11px] text-muted">{row['Max Lev. on HL']}x</span>
             {isNewFlag(row) && (
-              <span className="rounded bg-accent/15 px-1.5 text-[10px] font-medium uppercase tracking-wide text-accent">
+              <span className="rounded bg-accent-fill/20 px-1.5 text-[10px] font-medium uppercase tracking-wide text-accent">
                 new
               </span>
             )}

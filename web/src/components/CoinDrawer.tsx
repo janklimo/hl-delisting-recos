@@ -37,8 +37,8 @@ function Spark({ pts, line }: { pts: { score: number }[]; line: number }) {
   return (
     <svg width={w} height={h} className="overflow-visible">
       <line x1={0} x2={w} y1={y(line)} y2={y(line)} stroke="var(--red)" strokeDasharray="3 3" opacity={0.7} />
-      <polyline points={pts.map((p, i) => `${x(i)},${y(p.score)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={1.5} />
-      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1].score)} r={3} fill="var(--accent)" />
+      <polyline points={pts.map((p, i) => `${x(i)},${y(p.score)}`).join(' ')} fill="none" stroke="var(--accent-fill)" strokeWidth={1.5} />
+      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1].score)} r={3} fill="var(--accent-fill)" />
     </svg>
   )
 }
@@ -117,7 +117,7 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
                         <div className="col-span-2 mt-0.5 flex items-center gap-2">
                           <div className="flex flex-1 gap-[2px]">
                             {Array.from({ length: spec.steps }, (_, i) => (
-                              <div key={i} className="h-1.5 flex-1 rounded-[1px]" style={{ background: i < pts ? 'var(--accent)' : 'var(--line)' }} />
+                              <div key={i} className="h-1.5 flex-1 rounded-[1px]" style={{ background: i < pts ? 'var(--accent-fill)' : 'var(--line)' }} />
                             ))}
                           </div>
                           <span className="num w-32 shrink-0 text-right text-[10px] text-faint">

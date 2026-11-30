@@ -22,7 +22,7 @@ export function ScoreStrip({ row, meta, height = 8 }: { row: Row; meta: Meta; he
               className="absolute inset-y-0 left-0"
               style={{
                 width: `${pct * 100}%`,
-                background: pct < 0.34 ? 'var(--red)' : pct < 0.67 ? 'var(--amber)' : 'var(--accent)',
+                background: pct < 0.34 ? 'var(--red)' : pct < 0.67 ? 'var(--amber)' : 'var(--accent-fill)',
               }}
             />
           </div>

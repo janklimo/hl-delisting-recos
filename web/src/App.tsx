@@ -7,6 +7,7 @@ import { CoinTable } from './components/CoinTable'
 import { CoinDrawer } from './components/CoinDrawer'
 import { fetchPayload } from './data'
 import { Methodology } from './components/Methodology'
+import { ThemeToggle } from './components/ThemeToggle'
 
 function Section({ title, sub, id, children }: { title: string; sub?: string; id?: string; children: React.ReactNode }) {
   return (
@@ -66,7 +67,7 @@ export default function App() {
     <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5 pt-8">
         <div>
-          <div className="text-xs font-medium uppercase tracking-[0.18em] text-red">Hyperliquid · main perp dex</div>
+          <div className="text-xs font-medium uppercase tracking-[0.18em] text-accent">Hyperliquid · main perp dex</div>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">Delisting watch</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Every listed perp scored 0–100 on market cap, external spot and perp volume, price stability, and HL activity and
@@ -77,11 +78,14 @@ export default function App() {
           </p>
         </div>
         <div className="flex flex-col items-end gap-1 text-xs text-muted">
-          <select value={date ?? ''} onChange={(e) => setDate(e.target.value)} className="num rounded-md border border-line bg-panel px-2 py-1 text-sm text-fg">
-            {dates.map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <select value={date ?? ''} onChange={(e) => setDate(e.target.value)} className="num h-8 rounded-md border border-line bg-panel px-2 text-sm text-fg">
+              {dates.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+            <ThemeToggle />
+          </div>
           <span>generated {meta.generated}</span>
           <span>
             HL book + HLP {meta.hl_live_at} · mcap {meta.market_cap_source}

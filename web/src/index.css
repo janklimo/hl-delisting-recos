@@ -15,51 +15,80 @@
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
   --color-accent: var(--accent);
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --bg: #0b0d10;
-  --panel: #12151a;
-  --panel-2: #181c22;
-  --line: #232830;
-  --fg: #e6e8eb;
-  --muted: #8b93a1;
-  --faint: #4a515c;
-  --red: #f2555a;
-  --red-soft: rgba(242, 85, 90, 0.14);
-  --amber: #f0a43a;
-  --amber-soft: rgba(240, 164, 58, 0.14);
-  --green: #3fcf8e;
-  --green-soft: rgba(63, 207, 142, 0.12);
-  --accent: #7aa2f7;
+  /* Hyperliquid dark theme */
+  --bg: #0a1317;
+  --panel: #0f1a1f;
+  --panel-2: #1b2429;
+  --line: #273035;
+  --fg: #f6fefd;
+  --muted: #949e9c;
+  --faint: #5c6764;
+  --red: #ed7088;
+  --red-soft: rgba(237, 112, 136, 0.14);
+  --amber: #f0b45a;
+  --amber-soft: rgba(240, 180, 90, 0.14);
+  --green: #1fa67d;
+  --green-soft: rgba(31, 166, 125, 0.16);
+  --accent: #97fce4;      /* teal text / links */
+  --accent-fill: #50d2c1; /* teal bars, active states */
+  --on-accent: #04060b;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f6f7f9;
-    --panel: #ffffff;
-    --panel-2: #f0f2f5;
-    --line: #e1e4ea;
-    --fg: #14171c;
-    --muted: #5d6573;
-    --faint: #b4bac4;
-    --red: #d63a40;
-    --red-soft: rgba(214, 58, 64, 0.1);
+  :root:not([data-theme="dark"]) {
+    /* Hyperliquid light theme (sampled from app.hyperliquid.xyz) */
+    --bg: #eff1f1;
+    --panel: #fafdfc;
+    --panel-2: #f1f4f3;
+    --line: #e5e7e7;
+    --fg: #04060b;
+    --muted: #6b7270;
+    --faint: #a9adac;
+    --red: #c86376;
+    --red-soft: #f3e6e8;
     --amber: #c27a10;
-    --amber-soft: rgba(194, 122, 16, 0.12);
-    --green: #12925a;
-    --green-soft: rgba(18, 146, 90, 0.1);
-    --accent: #3b63d6;
+    --amber-soft: rgba(194, 122, 16, 0.1);
+    --green: #479472;
+    --green-soft: #e0ede7;
+    --accent: #3d8f82;
+    --accent-fill: #76cfc1;
+    --on-accent: #04060b;
     color-scheme: light;
   }
 }
 
+:root[data-theme="light"] {
+    /* Hyperliquid light theme (sampled from app.hyperliquid.xyz) */
+    --bg: #eff1f1;
+    --panel: #fafdfc;
+    --panel-2: #f1f4f3;
+    --line: #e5e7e7;
+    --fg: #04060b;
+    --muted: #6b7270;
+    --faint: #a9adac;
+    --red: #c86376;
+    --red-soft: #f3e6e8;
+    --amber: #c27a10;
+    --amber-soft: rgba(194, 122, 16, 0.1);
+    --green: #479472;
+    --green-soft: #e0ede7;
+    --accent: #3d8f82;
+    --accent-fill: #76cfc1;
+    --on-accent: #04060b;
+    color-scheme: light;
+}
+
 html, body { background: var(--bg); color: var(--fg); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
 
 /* Tailwind v4 dropped the pointer cursor on buttons; every button here is clickable. */
 button:not(:disabled), [role="button"] { cursor: pointer; }

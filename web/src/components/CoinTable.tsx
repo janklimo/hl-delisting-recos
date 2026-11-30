@@ -75,7 +75,7 @@ export function CoinTable({ rows, meta, onOpen }: { rows: Row[]; meta: Meta; onO
             <button
               key={k}
               onClick={() => setFilter(k)}
-              className={`rounded-md px-2.5 py-1 text-xs ${filter === k ? 'bg-fg text-bg' : 'text-muted hover:bg-panel-2'}`}
+              className={`rounded-md px-2.5 py-1 text-xs ${filter === k ? 'bg-accent-fill text-on-accent' : 'text-muted hover:bg-panel-2'}`}
             >
               {label}
             </button>
