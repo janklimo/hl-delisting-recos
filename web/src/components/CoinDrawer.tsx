@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Meta, Row } from '../types'
 import { fetchPayload } from '../data'
 import { SHORT_CAT, fmtMetric, nextPointAt, num, usdM } from '../lib'
@@ -25,21 +25,101 @@ function useHistory(symbol: string, dates: string[]) {
   return pts
 }
 
-function Spark({ pts, line }: { pts: { score: number }[]; line: number }) {
-  if (pts.length < 2) return <div className="text-xs text-faint">History builds up as you run the backend daily.</div>
-  const w = 280
-  const h = 56
+type HistPt = { date: string; score: number; lev: number }
+
+/** Score over past snapshots, with the delist / de-lever line, end values and dates labelled. */
+function ScoreHistory({ pts, line, lineLabel }: { pts: HistPt[]; line: number; lineLabel: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [w, setW] = useState(360)
+  useEffect(() => {
+    if (!ref.current) return
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width))
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [])
+
+  const first = pts[0]
+  const last = pts[pts.length - 1]
+  const header = (
+    <div className="mb-1 flex items-baseline justify-between text-xs">
+      <span className="font-medium text-muted">Score history</span>
+      {pts.length >= 2 && (
+        <span className="num text-muted">
+          {first.score} → <span className="text-fg">{last.score}</span>{' '}
+          <span className={last.score - first.score < 0 ? 'text-red' : last.score - first.score > 0 ? 'text-green' : ''}>
+            {last.score - first.score > 0 ? '+' : last.score - first.score < 0 ? '−' : '±'}
+            {Math.abs(last.score - first.score)}
+          </span>{' '}
+          over {pts.length} snapshots
+        </span>
+      )}
+    </div>
+  )
+  if (pts.length < 2)
+    return (
+      <div ref={ref}>
+        {header}
+        <div className="text-xs text-faint">
+          {pts.length === 1 ? `One snapshot so far (${first.date}, score ${first.score}).` : 'No history yet.'} A new
+          point is added every day.
+        </div>
+      </div>
+    )
+
+  const h = 96
+  const pad = { l: 26, r: 30, t: 14, b: 18 }
   const vals = [...pts.map((p) => p.score), line]
-  const lo = Math.min(...vals) - 3
-  const hi = Math.max(...vals) + 3
-  const x = (i: number) => (i / (pts.length - 1)) * w
-  const y = (v: number) => h - ((v - lo) / (hi - lo)) * h
+  const lo = Math.floor((Math.min(...vals) - 4) / 5) * 5
+  const hi = Math.ceil((Math.max(...vals) + 4) / 5) * 5
+  const x = (i: number) => pad.l + (i / (pts.length - 1)) * (w - pad.l - pad.r)
+  const y = (v: number) => pad.t + ((hi - v) / (hi - lo)) * (h - pad.t - pad.b)
+  const fmt = (d: string) => d.slice(5).replace('-', '/')
+
   return (
-    <svg width={w} height={h} className="overflow-visible">
-      <line x1={0} x2={w} y1={y(line)} y2={y(line)} stroke="var(--red)" strokeDasharray="3 3" opacity={0.7} />
-      <polyline points={pts.map((p, i) => `${x(i)},${y(p.score)}`).join(' ')} fill="none" stroke="var(--accent-fill)" strokeWidth={1.5} />
-      <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1].score)} r={3} fill="var(--accent-fill)" />
-    </svg>
+    <div ref={ref}>
+      {header}
+      <svg width={w} height={h} className="block overflow-visible">
+        {/* y-axis: bounds */}
+        {[hi, lo].map((v) => (
+          <text key={v} x={pad.l - 6} y={y(v)} dy="0.32em" textAnchor="end" className="num fill-faint text-[10px]">
+            {v}
+          </text>
+        ))}
+        <line x1={pad.l} x2={w - pad.r} y1={y(lo)} y2={y(lo)} stroke="var(--line)" />
+        {/* delist / de-lever line */}
+        <line x1={pad.l} x2={w - pad.r} y1={y(line)} y2={y(line)} stroke="var(--red)" strokeDasharray="3 3" opacity={0.8} />
+        <text x={pad.l + 2} y={y(line)} dy={-4} className="num fill-red text-[10px]">
+          {lineLabel} &lt; {line}
+        </text>
+        {/* score */}
+        <polyline
+          points={pts.map((p, i) => `${x(i)},${y(p.score)}`).join(' ')}
+          fill="none"
+          stroke="var(--accent-fill)"
+          strokeWidth={1.75}
+          strokeLinejoin="round"
+        />
+        {pts.map((p, i) => (
+          <circle key={p.date} cx={x(i)} cy={y(p.score)} r={i === pts.length - 1 ? 3.5 : 2} fill="var(--accent-fill)">
+            <title>{`${p.date}: score ${p.score} (${p.lev}x)`}</title>
+          </circle>
+        ))}
+        {/* end values */}
+        <text x={x(0)} y={y(first.score)} dy={-7} textAnchor="start" className="num fill-muted text-[10px]">
+          {first.score}
+        </text>
+        <text x={x(pts.length - 1) + 7} y={y(last.score)} dy="0.32em" className="num fill-fg text-[11px] font-medium">
+          {last.score}
+        </text>
+        {/* x-axis: dates */}
+        <text x={x(0)} y={h - 3} textAnchor="start" className="num fill-faint text-[10px]">
+          {fmt(first.date)}
+        </text>
+        <text x={x(pts.length - 1)} y={h - 3} textAnchor="end" className="num fill-faint text-[10px]">
+          {fmt(last.date)}
+        </text>
+      </svg>
+    </div>
   )
 }
 
@@ -121,8 +201,7 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
         </div>
 
         <div className="mt-5">
-          <div className="mb-1 text-xs font-medium text-muted">Score history</div>
-          <Spark pts={hist} line={row['Lower Band']} />
+          <ScoreHistory pts={hist} line={row['Lower Band']} lineLabel={row['Max Lev. on HL'] <= 3 ? 'delist' : 'de-lever'} />
         </div>
 
         <div className="mt-5 flex flex-col gap-4">
