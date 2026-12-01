@@ -48,7 +48,13 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
+    // Keep the page underneath from scrolling while the panel is open.
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', k)
+      document.body.style.overflow = prev
+    }
   }, [onClose])
 
   const hlName = String(row['HL Name'] ?? row.Symbol)
@@ -61,7 +67,28 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onClick={onClose}>
-      <aside onClick={(e) => e.stopPropagation()} className="h-full w-full max-w-md overflow-y-auto border-l border-line bg-panel p-5 shadow-2xl">
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${hlName} details`}
+        onClick={(e) => e.stopPropagation()}
+        className="h-full w-full max-w-md overflow-y-auto overscroll-contain border-l border-line bg-panel shadow-2xl"
+      >
+        {/* Sticky bar so the close button stays reachable on phones, where the panel is full-width
+            and there's no backdrop left to tap. */}
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel/95 px-5 py-2.5 backdrop-blur">
+          <span className="text-xs font-medium uppercase tracking-wide text-muted">Perp detail</span>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="-mr-2 grid h-9 w-9 place-items-center rounded-md text-muted hover:bg-panel-2 hover:text-fg"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className="p-5">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -143,6 +170,7 @@ export function CoinDrawer({ row, meta, dates, onClose }: { row: Row; meta: Meta
         >
           Open {hlName} on Hyperliquid ↗
         </a>
+        </div>
       </aside>
     </div>
   )
